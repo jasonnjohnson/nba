@@ -36,12 +36,12 @@ def send_daily_email():
         server.sendmail(SENDER_EMAIL, RECIPIENT_EMAIL, msg.as_string())
 
     print("Daily NBA digest sent successfully.")
-    flush=True  # Ensure immediate output to console
+    printflush=True  # Ensure immediate output to console
 
 if __name__ == "__main__":
     # Schedule to run every day at 8:00 AM local system time
     scheduler = BlockingScheduler()
     scheduler.add_job(send_daily_email, "cron", hour=7, minute=00)
     print("Scheduler active. Waiting for 8:00 AM daily trigger...")
-    flush=True  # Ensure immediate output to console
+    print(flush=True)  # Ensure immediate output to console
     scheduler.start()
