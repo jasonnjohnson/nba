@@ -40,6 +40,6 @@ def send_daily_email():
 if __name__ == "__main__":
     # Schedule to run every day at 8:00 AM local system time
     scheduler = BlockingScheduler()
-    scheduler.add_job(send_daily_email, "cron", hour=14, minute=49)
+    scheduler.add_job(send_daily_email, "cron", hour=7, minute=00)
     print("Scheduler active. Waiting for 8:00 AM daily trigger...")
     scheduler.start()
