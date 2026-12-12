@@ -11,6 +11,7 @@ def get_top_nba_leaders(top_n: int = 10, season: str = CURRENT_SEASON) -> dict[s
         season_type_all_star="Regular Season",
         per_mode48="PerGame",
         stat_category_abbreviation="PTS",
+        timeout=60,
     )
     df = leaders.get_data_frames()[0]
 
