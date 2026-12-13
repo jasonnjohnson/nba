@@ -7,7 +7,7 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 from stats_fetcher import get_top_nba_leaders
 
 SENDER_EMAIL = os.getenv("SENDER_EMAIL", "jason.johnson1@gmail.com")
-SENDER_APP_PASSWORD = os.getenv("SENDER_APP_PASSWORD", "sqwc xlbm rccy porh")
+SENDER_APP_PASSWORD = os.getenv("SENDER_APP_PASSWORD", "")
 RECIPIENT_EMAIL = os.getenv("RECIPIENT_EMAIL", "jason.johnson1@gmail.com")
 
 def build_html_email(leaders_dict: dict) -> str:
@@ -36,7 +36,7 @@ def send_daily_email():
         server.sendmail(SENDER_EMAIL, RECIPIENT_EMAIL, msg.as_string())
 
     print("Daily NBA digest sent successfully.")
-    printflush=True  # Ensure immediate output to console
+    print(flush=True  # Ensure immediate output to console
 
 if __name__ == "__main__":
     # Schedule to run every day at 8:00 AM local system time
