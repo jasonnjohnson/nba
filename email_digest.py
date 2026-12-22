@@ -22,7 +22,7 @@ def build_html_email(leaders_dict: dict) -> str:
 
 def send_daily_email():
     print(f"[{datetime.now()}] Fetching NBA stats and sending daily digest...")
-    leaders = get_top_nba_leaders(top_n=5)
+    leaders = get_top_nba_leaders(top_n=10)
     html_body = build_html_email(leaders)
 
     msg = MIMEMultipart("alternative")
