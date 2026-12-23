@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 import time
 import requests
 from nba_api.stats.endpoints import leaguedashteamstats
