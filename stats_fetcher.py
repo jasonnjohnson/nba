@@ -19,7 +19,7 @@ NBA_HEADERS = {
 
 def _fetch_team_measure(
     measure_type: str,
-    season: str = CURRENT_SEASON,
+    #season: str = CURRENT_SEASON,
     per_mode: str = "PerGame",
     timeout: int = 25,
     retries: int = 3,
