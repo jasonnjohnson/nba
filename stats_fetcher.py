@@ -1,42 +1,54 @@
-import pandas as pd
-from nba_api.stats.endpoints import leagueleaders
+import time
+import requests
+from nba_api.stats.endpoints import leaguedashteamstats
 
-# Set to the active NBA season (e.g., '2026-27')
-CURRENT_SEASON = "2026-27"
+NBA_HEADERS = {
+    "Host": "stats.nba.com",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:124.0) "
+        "Gecko/20100101 Firefox/124.0"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.nba.com/",
+    "Origin": "https://www.nba.com",
+    "Connection": "keep-alive",
+}
 
-def get_top_nba_leaders(top_n: int = 10, season: str = CURRENT_SEASON) -> dict[str, pd.DataFrame]:
-    """Fetches top N players across Points, Assists, Rebounds, Blocks, FG%, and 3P%."""
-    leaders = leagueleaders.LeagueLeaders(
-        season=season,
-        season_type_all_star="Regular Season",
-        per_mode48="PerGame",
-        stat_category_abbreviation="PTS",
-        timeout=60,
-    )
-    df = leaders.get_data_frames()[0]
 
-    # Convert shooting decimals to clean percentages
-    df["FG_PCT_DISPLAY"] = (df["FG_PCT"] * 100).round(1)
-    df["FG3_PCT_DISPLAY"] = (df["FG3_PCT"] * 100).round(1)
+def _fetch_team_measure(
+    measure_type: str,
+    season: str = CURRENT_SEASON,
+    per_mode: str = "PerGame",
+    timeout: int = 25,
+    retries: int = 3,
+) -> pd.DataFrame:
+    """Fetches a LeagueDashTeamStats table with retry/backoff for stats.nba.com."""
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            print(
+                f"[stats_fetcher] {measure_type} attempt {attempt}/{retries}...",
+                flush=True,
+            )
+            endpoint = leaguedashteamstats.LeagueDashTeamStats(
+                season=season,
+                season_type_all_star="Regular Season",
+                per_mode_detailed=per_mode,
+                measure_type_detailed_defense=measure_type,
+                headers=NBA_HEADERS,
+                timeout=timeout,
+            )
+            df = endpoint.get_data_frames()[0]
+            time.sleep(1.5)  # brief pause before the next endpoint call
+            return df
+        except (requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError) as exc:
+            last_err = exc
+            sleep_for = 5 * attempt
+            print(
+                f"[stats_fetcher] {measure_type} timed out ({exc}); retrying in {sleep_for}s...",
+                flush=True,
+            )
+            time.sleep(sleep_for)
 
-    categories = {
-        "Points (PPG)": ("PTS", ["PLAYER", "TEAM", "GP", "PTS"]),
-        "Assists (APG)": ("AST", ["PLAYER", "TEAM", "GP", "AST"]),
-        "Rebounds (RPG)": ("REB", ["PLAYER", "TEAM", "GP", "REB"]),
-        "Blocks (BPG)": ("BLK", ["PLAYER", "TEAM", "GP", "BLK"]),
-        "Field Goal %": ("FG_PCT", ["PLAYER", "TEAM", "GP", "FG_PCT_DISPLAY"]),
-        "3-Point %": ("FG3_PCT", ["PLAYER", "TEAM", "GP", "FG3_PCT_DISPLAY"]),
-    }
-
-    results = {}
-    for label, (sort_col, cols) in categories.items():
-        top_df = (
-            df.sort_values(by=sort_col, ascending=False)
-            .head(top_n)[cols]
-            .reset_index(drop=True)
-        )
-        top_df.index = top_df.index + 1  # 1-based ranking
-        top_df.columns = ["Player", "Team", "GP", label]
-        results[label] = top_df
-
-    return results
+    raise RuntimeError(f"Failed to fetch {measure_type} after {retries} attempts") from last_err
