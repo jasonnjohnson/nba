@@ -192,4 +192,3 @@ def get_top_nba_leaders(
             extra_cols=["FG3_PCT_DISPLAY", "FG3A"],
         ),
     }
->>>>>>> 9384262a9a5fc52391343c49ef75b73b939c3115
