@@ -2,7 +2,7 @@ name: Daily NBA Email Digest
 
 on:
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "46 23 * * *"
   workflow_dispatch:
 
 jobs:
@@ -25,4 +25,5 @@ jobs:
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           SENDER_APP_PASSWORD: ${{ secrets.SENDER_APP_PASSWORD }}
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+          python -c "import stats_fetcher; print([k for k in dir(stats_fetcher) if 'leader' in k.lower()])"
         run: python send_once.py
